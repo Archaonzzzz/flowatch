@@ -101,6 +101,25 @@ export class SecurityDashboardComponent implements OnInit, OnDestroy {
     });
   }
 
+  // Method untuk menjalankan scan baru
+  runNewScan(): void {
+    const confirmed = confirm('Start a new security scan?');
+    if (confirmed) {
+      this.loading = true;
+      // Call service untuk trigger scan
+      this.securityService.getAllScans().subscribe({
+        next: () => {
+          this.loading = false;
+          this.loadData();
+        },
+        error: () => {
+          this.loading = false;
+          this.error = 'Failed to start scan';
+        }
+      });
+    }
+  }
+
   selectScan(scan: SecurityScan): void {
     this.selectedScan = scan;
   }

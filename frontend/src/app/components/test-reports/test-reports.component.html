@@ -1,61 +1,101 @@
 <div class="test-reports">
+  <!-- Header -->
   <header class="dashboard-header">
-    <div class="header-left">
-      <a routerLink="/dashboard" class="back-link">← Back to Dashboard</a>
-      <h1>🧪 Test Reports</h1>
-    </div>
+    <a routerLink="/dashboard" class="back-link">← Back to Dashboard</a>
+    <h1>🧪 Test Reports</h1>
   </header>
 
-  <!-- Summary -->
+  <!-- Summary Cards -->
   <div class="test-summary">
-    <div class="summary-card">
+    <div class="summary-card success">
       <span class="summary-value">{{ successRate }}%</span>
       <span class="summary-label">Success Rate</span>
     </div>
-    <div class="summary-card">
+    
+    <div class="summary-card info">
       <span class="summary-value">{{ totalDuration }}s</span>
       <span class="summary-label">Total Duration</span>
     </div>
-    <div class="summary-card">
+    
+    <div class="summary-card warning">
       <span class="summary-value">{{ coverage.lines }}%</span>
       <span class="summary-label">Line Coverage</span>
     </div>
   </div>
 
-  <!-- Coverage Bars -->
-  <div class="coverage-section">
-    <h3>Code Coverage</h3>
-    <div class="coverage-item">
-      <label>Lines</label>
-      <div class="coverage-bar">
-        <div class="coverage-fill" [style.width.%]="coverage.lines" [style.background-color]="getStatusColor('PASSED')"></div>
-        <span>{{ coverage.lines }}%</span>
+  <!-- Coverage Section -->
+  <section class="coverage-section panel">
+    <h2>Code Coverage</h2>
+    
+    <div class="coverage-grid">
+      <div class="coverage-item">
+        <div class="coverage-header">
+          <label>Lines</label>
+          <span class="coverage-value mono-font">{{ coverage.lines }}%</span>
+        </div>
+        <div class="coverage-bar">
+          <div 
+            class="coverage-fill" 
+            [style.width.%]="coverage.lines"
+            [style.background]="coverage.lines >= 80 ? 'var(--success)' : coverage.lines >= 50 ? 'var(--pending)' : 'var(--failed)'"
+          ></div>
+        </div>
+      </div>
+      
+      <div class="coverage-item">
+        <div class="coverage-header">
+          <label>Branches</label>
+          <span class="coverage-value mono-font">{{ coverage.branches }}%</span>
+        </div>
+        <div class="coverage-bar">
+          <div 
+            class="coverage-fill" 
+            [style.width.%]="coverage.branches"
+            [style.background]="coverage.branches >= 80 ? 'var(--success)' : coverage.branches >= 50 ? 'var(--pending)' : 'var(--failed)'"
+          ></div>
+        </div>
       </div>
     </div>
-    <div class="coverage-item">
-      <label>Branches</label>
-      <div class="coverage-bar">
-        <div class="coverage-fill" [style.width.%]="coverage.branches" [style.background-color]="getStatusColor('PASSED')"></div>
-        <span>{{ coverage.branches }}%</span>
-      </div>
-    </div>
-  </div>
+  </section>
 
-  <!-- Test Suites -->
-  <div class="suites-section">
-    <h3>Test Suites</h3>
-    <div class="suite-list">
-      <div *ngFor="let suite of suites" class="suite-card" (click)="selectSuite(suite)">
-        <div class="suite-header">
-          <span class="suite-name">{{ suite.name }}</span>
-          <span class="suite-status" [style.color]="getStatusColor(suite.failed === 0 ? 'PASSED' : 'FAILED')">
-            {{ suite.passed }}/{{ suite.total }} passed
-          </span>
-        </div>
-        <div class="suite-meta">
-          ⏱️ {{ suite.duration }}s • 📅 {{ suite.timestamp | date:'short' }}
-        </div>
+  <!-- Test Suites Section -->
+  <section class="suites-section panel">
+    <h2>Test Suites</h2>
+    
+    @if (suites.length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon">📭</span>
+        <h3>No Test Suites</h3>
+        <p>No test data available</p>
       </div>
-    </div>
-  </div>
+    } @else {
+      <div class="suite-list">
+        @for (suite of suites; track suite.id) {
+          <div class="suite-card" (click)="selectSuite(suite)">
+            <div class="suite-header">
+              <span class="suite-name mono-font">{{ suite.name }}</span>
+              <span 
+                class="suite-status" 
+                [style.color]="getStatusColor(suite.failed > 0 ? 'FAILED' : 'PASSED')"
+              >
+                {{ suite.failed > 0 ? 'FAILED' : 'PASSED' }}
+              </span>
+            </div>
+            
+            <div class="suite-meta">
+              <span>✅ {{ suite.passed }}/{{ suite.total }} passed</span>
+              <span>⏱️ {{ suite.duration }}s</span>
+              <span>📅 {{ suite.timestamp | date:'short' }}</span>
+            </div>
+            
+            @if (suite.failed > 0) {
+              <div class="suite-failed">
+                <span class="failed-count">❌ {{ suite.failed }} failed</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </section>
 </div>

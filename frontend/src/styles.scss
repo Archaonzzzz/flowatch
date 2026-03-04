@@ -1,8 +1,13 @@
-// CSS Variables for theming - ROOT ONLY
+// ============================================
+// FLOWATCH - Security Ops Dark Theme
+// ============================================
+
+// CSS Variables for theming
 :root {
   // Light mode (default)
   --bg-primary: #f8fafc;
   --bg-secondary: #ffffff;
+  --bg-tertiary: #f1f5f9;
   --text-primary: #1e293b;
   --text-secondary: #64748b;
   --text-tertiary: #94a3b8;
@@ -17,11 +22,24 @@
   --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
   --accent: #8b5cf6;
   --accent-hover: #7c3aed;
+  --accent-glow: rgba(139, 92, 246, 0.3);
   --success: #10b981;
+  --success-glow: rgba(16, 185, 129, 0.4);
   --failed: #ef4444;
+  --failed-glow: rgba(239, 68, 68, 0.4);
   --running: #3b82f6;
+  --running-glow: rgba(59, 130, 246, 0.4);
   --pending: #f59e0b;
+  --pending-glow: rgba(245, 158, 11, 0.4);
   --error: #ef4444;
+  --critical: #dc2626;
+  --critical-glow: rgba(220, 38, 38, 0.4);
+  --high: #ea580c;
+  --high-glow: rgba(234, 88, 12, 0.4);
+  --medium: #ca8a04;
+  --medium-glow: rgba(202, 138, 4, 0.4);
+  --low: #16a34a;
+  --low-glow: rgba(22, 163, 74, 0.4);
   
   // Auth specific
   --auth-bg: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 50%, #cbd5e1 100%);
@@ -29,30 +47,43 @@
   --auth-card-border: rgba(0, 0, 0, 0.1);
 }
 
-// Dark mode - MUST use body.dark-mode untuk konsistensi
+// Dark mode - Security Ops Theme (ENHANCED)
 body.dark-mode {
-  --bg-primary: #0f172a;
-  --bg-secondary: #1e293b;
+  --bg-primary: #0a0f1c;
+  --bg-secondary: #111827;
+  --bg-tertiary: #1f2937;
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
   --text-tertiary: #64748b;
-  --border-color: #334155;
-  --input-bg: #1e293b;
-  --input-bg-hover: #334155;
-  --input-border: #475569;
+  --border-color: #1f2937;
+  --input-bg: #1f2937;
+  --input-bg-hover: #374151;
+  --input-border: #374151;
   --input-text: #f1f5f9;
   --input-placeholder: #64748b;
-  --card-bg: #1e293b;
-  --card-border: rgba(255, 255, 255, 0.1);
-  --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --card-bg: #111827;
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.5);
+  --accent-glow: rgba(139, 92, 246, 0.5);
+  --success-glow: rgba(16, 185, 129, 0.6);
+  --failed-glow: rgba(239, 68, 68, 0.6);
+  --running-glow: rgba(59, 130, 246, 0.6);
+  --pending-glow: rgba(245, 158, 11, 0.6);
+  --critical-glow: rgba(220, 38, 38, 0.6);
+  --high-glow: rgba(234, 88, 12, 0.6);
+  --medium-glow: rgba(202, 138, 4, 0.6);
+  --low-glow: rgba(22, 163, 74, 0.6);
   
-  // Auth specific dark
-  --auth-bg: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
-  --auth-card-bg: rgba(30, 41, 59, 0.95);
-  --auth-card-border: rgba(255, 255, 255, 0.1);
+  // Auth specific dark - Deep security theme
+  --auth-bg: linear-gradient(135deg, #0a0f1c 0%, #111827 50%, #1f2937 100%);
+  --auth-card-bg: rgba(17, 24, 39, 0.95);
+  --auth-card-border: rgba(139, 92, 246, 0.2);
 }
 
-* {
+// ============================================
+// Global Reset & Base Styles
+// ============================================
+*, *::before, *::after {
   box-sizing: border-box;
 }
 
@@ -67,15 +98,47 @@ body {
   padding: 0;
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   transition: background-color 0.3s ease, color 0.3s ease;
   line-height: 1.5;
 }
 
-// Global input styles untuk konsistensi
+// Code/Log font
+code, .mono-font, .log-line {
+  font-family: 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+}
+
+// Global input styles
 input, textarea, select {
   font-family: inherit;
   font-size: inherit;
+}
+
+// Scrollbar styling for dark theme
+body.dark-mode {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+    
+    &:hover {
+      background: var(--text-tertiary);
+    }
+  }
+}
+
+// Selection color
+::selection {
+  background: var(--accent);
+  color: white;
 }
 
 // Responsive breakpoints

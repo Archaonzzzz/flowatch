@@ -1,1 +1,167 @@
-<p>pipeline-status works!</p>
+<div class="pipeline-status">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <a routerLink="/dashboard" class="back-link">← Back to Dashboard</a>
+    <h1>📊 Pipeline Status</h1>
+  </header>
+
+  <!-- Pipeline Info -->
+  @if (pipeline) {
+    <div class="pipeline-info panel">
+      <div class="pipeline-header">
+        <div class="pipeline-title">
+          <h2>{{ pipeline.name }}</h2>
+          <span class="pipeline-id mono-font">#{{ pipeline.id }}</span>
+        </div>
+        
+        <span 
+          class="pipeline-status-badge" 
+          [class]="'status-' + pipeline.status.toLowerCase()"
+        >
+          {{ pipeline.status }}
+        </span>
+      </div>
+
+      <div class="pipeline-meta">
+        <div class="meta-item">
+          <label>Branch</label>
+          <span class="mono-font">{{ pipeline.branch }}</span>
+        </div>
+        <div class="meta-item">
+          <label>Triggered By</label>
+          <span>{{ pipeline.triggeredBy }}</span>
+        </div>
+        <div class="meta-item">
+          <label>Started</label>
+          <span class="mono-font">{{ pipeline.startedAt | date:'full' }}</span>
+        </div>
+        <div class="meta-item">
+          <label>Duration</label>
+          <span class="mono-font">{{ pipeline.duration }}s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pipeline Timeline -->
+    <div class="panel">
+      <h2>Pipeline Timeline</h2>
+      
+      <div class="timeline">
+        @for (stage of pipeline.stages; track stage.name; let i = $index) {
+          <div class="timeline-item" [class]="'stage-' + stage.status.toLowerCase()">
+            <div class="timeline-marker">
+              @if (stage.status === 'completed') { ✅ }
+              @if (stage.status === 'running') { 🔄 }
+              @if (stage.status === 'failed') { ❌ }
+              @if (stage.status === 'pending') { ⏳ }
+            </div>
+            
+            <div class="timeline-content">
+              <div class="stage-name">{{ stage.name }}</div>
+              <div class="stage-duration mono-font">{{ stage.duration }}s</div>
+              
+              @if (stage.jobs && stage.jobs.length > 0) {
+                <div class="stage-jobs">
+                  @for (job of stage.jobs; track job.name) {
+                    <span class="job-badge" [class]="'job-' + job.status.toLowerCase()">
+                      {{ job.name }}
+                    </span>
+                  }
+                </div>
+              }
+            </div>
+
+            @if (i < pipeline.stages.length - 1) {
+              <div class="timeline-connector" [class]="'connector-' + stage.status.toLowerCase()"></div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Metrics Grid -->
+    <div class="metrics-grid">
+      <div class="metric-card success">
+        <span class="metric-icon">✅</span>
+        <div class="metric-info">
+          <h3>{{ pipeline.testsPassed }}</h3>
+          <p>Tests Passed</p>
+        </div>
+      </div>
+      
+      <div class="metric-card failed">
+        <span class="metric-icon">❌</span>
+        <div class="metric-info">
+          <h3>{{ pipeline.testsFailed }}</h3>
+          <p>Tests Failed</p>
+        </div>
+      </div>
+      
+      <div class="metric-card info">
+        <span class="metric-icon">📊</span>
+        <div class="metric-info">
+          <h3>{{ coverage }}%</h3>
+          <p>Coverage</p>
+        </div>
+      </div>
+      
+      <div class="metric-card warning">
+        <span class="metric-icon">🔒</span>
+        <div class="metric-info">
+          <h3>{{ pipeline.securityScanStatus }}</h3>
+          <p>Security</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logs Viewer -->
+    <div class="panel logs-panel">
+      <div class="logs-header">
+        <h2>Pipeline Logs</h2>
+        
+        <div class="logs-controls">
+          <button class="btn-icon" (click)="toggleAutoScroll()" [class.active]="autoScroll">
+            📜 Auto Scroll
+          </button>
+          <button class="btn-icon" (click)="copyLogs()">
+            📋 Copy
+          </button>
+          <button class="btn-icon" (click)="downloadLogs()">
+            ⬇️ Download
+          </button>
+        </div>
+      </div>
+
+      <div class="logs-container" #logsContainer>
+        @for (log of pipeline.logs; track $index) {
+          <div class="log-line" [class]="'log-' + log.level.toLowerCase()">
+            <span class="log-timestamp mono-font">[{{ log.timestamp }}]</span>
+            <span class="log-level">{{ log.level }}</span>
+            <span class="log-message">{{ log.message }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="pipeline-actions">
+      <button class="btn-primary" (click)="retryPipeline()" [disabled]="pipeline.status === 'running'">
+        🔄 Retry Pipeline
+      </button>
+      <button class="btn-secondary" (click)="cancelPipeline()" [disabled]="pipeline.status !== 'running'">
+        ⏹️ Cancel
+      </button>
+      <button class="btn-secondary" (click)="viewArtifacts()">
+        📦 Artifacts
+      </button>
+    </div>
+  } @else {
+    <!-- Empty State -->
+    <div class="empty-state panel">
+      <span class="empty-icon">📭</span>
+      <h3>No Pipeline Selected</h3>
+      <p>Select a pipeline from the dashboard to view details</p>
+      <a routerLink="/dashboard" class="btn-primary">Go to Dashboard</a>
+    </div>
+  }
+</div>

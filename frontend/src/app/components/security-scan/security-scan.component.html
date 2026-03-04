@@ -1,1 +1,212 @@
-<p>security-scan works!</p>
+<div class="security-scan">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <a routerLink="/security" class="back-link">← Back to Security Dashboard</a>
+    <h1>🔍 Security Scan</h1>
+  </header>
+
+  <!-- Scan Controls -->
+  <div class="scan-controls panel">
+    <div class="scan-config">
+      <h2>Scan Configuration</h2>
+      
+      <div class="form-group">
+        <label for="targetUrl">Target URL / Repository</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🌐</span>
+          <input 
+            id="targetUrl" 
+            type="url" 
+            placeholder="https://github.com/your-repo" 
+            [(ngModel)]="scanConfig.targetUrl"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="scanType">Scan Type</label>
+        <select id="scanType" [(ngModel)]="scanConfig.scanType">
+          <option value="full">🔍 Full Scan (SAST + DAST)</option>
+          <option value="sast">💻 SAST Only (Static Analysis)</option>
+          <option value="dast">🌐 DAST Only (Dynamic Analysis)</option>
+          <option value="dependency">📦 Dependency Check</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="severity">Minimum Severity</label>
+        <select id="severity" [(ngModel)]="scanConfig.minSeverity">
+          <option value="low">✅ Low and above</option>
+          <option value="medium">🔶 Medium and above</option>
+          <option value="high">⚠️ High and above</option>
+          <option value="critical">🚨 Critical only</option>
+        </select>
+      </div>
+
+      <button class="btn-primary" (click)="startScan()" [disabled]="scanning">
+        {{ scanning ? '🔄 Scanning...' : '🚀 Start Scan' }}
+      </button>
+    </div>
+
+    <!-- Scan Progress -->
+    @if (scanning) {
+      <div class="scan-progress">
+        <h3>Scan in Progress</h3>
+        
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="progress"></div>
+        </div>
+        
+        <div class="progress-info">
+          <span>{{ progress }}% Complete</span>
+          <span class="mono-font">{{ elapsedTime }}s elapsed</span>
+        </div>
+
+        <div class="progress-steps">
+          @for (step of scanSteps; track step.name) {
+            <div class="step" [class]="'step-' + step.status">
+              <span class="step-icon">
+                @if (step.status === 'pending') { ⏳ }
+                @if (step.status === 'running') { 🔄 }
+                @if (step.status === 'completed') { ✅ }
+              </span>
+              <span class="step-name">{{ step.name }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Scan Results -->
+  @if (scanResult) {
+    <div class="scan-results">
+      <!-- Summary -->
+      <div class="summary-grid">
+        <div class="summary-card critical">
+          <span class="summary-icon">🚨</span>
+          <div class="summary-info">
+            <h3>{{ scanResult.critical }}</h3>
+            <p>Critical</p>
+          </div>
+        </div>
+        
+        <div class="summary-card high">
+          <span class="summary-icon">⚠️</span>
+          <div class="summary-info">
+            <h3>{{ scanResult.high }}</h3>
+            <p>High</p>
+          </div>
+        </div>
+        
+        <div class="summary-card medium">
+          <span class="summary-icon">🔶</span>
+          <div class="summary-info">
+            <h3>{{ scanResult.medium }}</h3>
+            <p>Medium</p>
+          </div>
+        </div>
+        
+        <div class="summary-card low">
+          <span class="summary-icon">✅</span>
+          <div class="summary-info">
+            <h3>{{ scanResult.low }}</h3>
+            <p>Low</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vulnerabilities Table -->
+      <div class="panel">
+        <h2>Detected Vulnerabilities</h2>
+        
+        @if (scanResult.vulnerabilities.length === 0) {
+          <div class="empty-state">
+            <span class="empty-icon">🎉</span>
+            <h3>No Vulnerabilities Found!</h3>
+            <p>Your application passed all security checks</p>
+          </div>
+        } @else {
+          <div class="table-wrapper">
+            <table class="vuln-table">
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>CVE / ID</th>
+                  <th>Vulnerability</th>
+                  <th>Location</th>
+                  <th>Remediation</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (vuln of scanResult.vulnerabilities; track vuln.id) {
+                  <tr>
+                    <td>
+                      <span class="severity-badge" [class]="'severity-' + vuln.severity.toLowerCase()">
+                        {{ vuln.severity }}
+                      </span>
+                    </td>
+                    <td class="mono-font">{{ vuln.cve || 'N/A' }}</td>
+                    <td>{{ vuln.title }}</td>
+                    <td class="mono-font">{{ vuln.location }}</td>
+                    <td>
+                      @if (vuln.remediation) {
+                        <span class="remediation-hint">🔧 {{ vuln.remediation }}</span>
+                      } @else {
+                        <span class="no-remediation">—</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+
+      <!-- Export Options -->
+      <div class="export-options">
+        <button class="btn-secondary" (click)="exportReport('pdf')">
+          📄 Export PDF
+        </button>
+        <button class="btn-secondary" (click)="exportReport('json')">
+          📋 Export JSON
+        </button>
+        <button class="btn-secondary" (click)="exportReport('sarif')">
+          📝 Export SARIF
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Scan History -->
+  <div class="panel scan-history">
+    <h2>Recent Scans</h2>
+    
+    @if (scanHistory.length === 0) {
+      <div class="empty-state">
+        <p>No scan history available</p>
+      </div>
+    } @else {
+      <div class="history-list">
+        @for (scan of scanHistory; track scan.id) {
+          <div class="history-item" (click)="loadScanResult(scan.id)">
+            <div class="history-info">
+              <span class="history-target mono-font">{{ scan.target }}</span>
+              <span class="history-date">{{ scan.timestamp | date:'short' }}</span>
+            </div>
+            <div class="history-stats">
+              <span class="stat critical">{{ scan.critical }} 🚨</span>
+              <span class="stat high">{{ scan.high }} ⚠️</span>
+              <span class="stat medium">{{ scan.medium }} 🔶</span>
+              <span class="stat low">{{ scan.low }} ✅</span>
+            </div>
+            <span class="history-status" [class]="'status-' + scan.status">
+              {{ scan.status }}
+            </span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

@@ -1,12 +1,24 @@
+// ============================================
+// Test Reports Component Styles
+// ============================================
+
 .test-reports {
-  padding: 1.5rem;
-  max-width: 1400px;
+  padding: 1rem;
+  max-width: 100%;
   margin: 0 auto;
   min-height: 100vh;
   background-color: var(--bg-primary);
   color: var(--text-primary);
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+
+  @media (min-width: 768px) {
+    padding: 1.5rem;
+    max-width: 1400px;
+  }
 }
 
+// Header
 .dashboard-header {
   margin-bottom: 1.5rem;
 
@@ -16,115 +28,315 @@
     text-decoration: none;
     margin-bottom: 0.5rem;
     font-size: 0.875rem;
+    font-family: 'JetBrains Mono', monospace;
+    transition: color 0.2s;
+
+    &:hover {
+      color: var(--accent);
+    }
   }
 
   h1 {
     margin: 0;
-    font-size: 1.875rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+
+    @media (min-width: 768px) {
+      font-size: 1.875rem;
+    }
   }
 }
 
+// Test Summary
 .test-summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
   margin-bottom: 1.5rem;
+
+  @media (min-width: 640px) {
+    gap: 1rem;
+  }
 }
 
 .summary-card {
   background: var(--bg-secondary);
-  padding: 1.25rem;
+  padding: 1rem;
   border-radius: 12px;
   text-align: center;
   box-shadow: var(--card-shadow);
+  border: 1px solid var(--border-color);
+  transition: transform 0.2s;
+
+  @media (min-width: 768px) {
+    padding: 1.25rem;
+  }
+
+  &:hover {
+    transform: translateY(-5px);
+  }
+
+  &.success {
+    border-bottom: 4px solid var(--success);
+    
+    .summary-value {
+      color: var(--success);
+      text-shadow: 0 0 10px var(--success-glow);
+    }
+  }
+  
+  &.info {
+    border-bottom: 4px solid var(--running);
+    
+    .summary-value {
+      color: var(--running);
+      text-shadow: 0 0 10px var(--running-glow);
+    }
+  }
+  
+  &.warning {
+    border-bottom: 4px solid var(--pending);
+    
+    .summary-value {
+      color: var(--pending);
+      text-shadow: 0 0 10px var(--pending-glow);
+    }
+  }
 
   .summary-value {
     display: block;
-    font-size: 2rem;
+    font-size: 1.5rem;
     font-weight: 700;
-    color: var(--success);
+    margin-bottom: 0.25rem;
+    font-family: 'JetBrains Mono', monospace;
+
+    @media (min-width: 768px) {
+      font-size: 2rem;
+    }
   }
 
   .summary-label {
-    font-size: 0.875rem;
+    font-size: 0.75rem;
     color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+
+    @media (min-width: 768px) {
+      font-size: 0.875rem;
+    }
   }
 }
 
-.coverage-section,
-.suites-section {
+// Panel
+.panel {
   background: var(--bg-secondary);
-  padding: 1.25rem;
+  padding: 1rem;
   border-radius: 12px;
   margin-bottom: 1.5rem;
   box-shadow: var(--card-shadow);
+  border: 1px solid var(--border-color);
+
+  @media (min-width: 768px) {
+    padding: 1.25rem;
+  }
+
+  h2 {
+    margin: 0 0 1rem 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+
+    @media (min-width: 768px) {
+      font-size: 1.25rem;
+    }
+  }
+}
+
+// Coverage Section
+.coverage-section {
+  .coverage-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+
+    @media (min-width: 640px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .coverage-item {
+    margin-bottom: 0;
+
+    .coverage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+
+      label {
+        display: block;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+
+      .coverage-value {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+    }
+
+    .coverage-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--bg-primary);
+      border-radius: 4px;
+      padding: 0.25rem;
+      border: 1px solid var(--border-color);
+
+      .coverage-fill {
+        height: 8px;
+        border-radius: 4px;
+        transition: width 0.5s ease;
+        min-width: 4px;
+
+        &.coverage-high {
+          background: linear-gradient(90deg, var(--success), #059669);
+          box-shadow: 0 0 10px var(--success-glow);
+        }
+
+        &.coverage-medium {
+          background: linear-gradient(90deg, var(--pending), #d97706);
+          box-shadow: 0 0 10px var(--pending-glow);
+        }
+
+        &.coverage-low {
+          background: linear-gradient(90deg, var(--failed), #dc2626);
+          box-shadow: 0 0 10px var(--failed-glow);
+        }
+      }
+    }
+  }
+}
+
+// Suites Section
+.suites-section {
+  .suite-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .suite-card {
+    padding: 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--bg-primary);
+
+    &:hover {
+      border-color: var(--accent);
+      transform: translateX(5px);
+    }
+
+    &.suite-passed {
+      border-left: 4px solid var(--success);
+    }
+
+    &.suite-failed {
+      border-left: 4px solid var(--failed);
+    }
+
+    &.suite-skipped {
+      border-left: 4px solid var(--pending);
+    }
+
+    .suite-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+
+      .suite-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.9375rem;
+      }
+
+      .suite-status {
+        padding: 0.25rem 0.5rem;
+        border-radius: 9999px;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        color: white;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+
+        &.status-passed { 
+          background: var(--success); 
+          box-shadow: 0 0 8px var(--success-glow);
+        }
+        &.status-failed { 
+          background: var(--failed); 
+          box-shadow: 0 0 8px var(--failed-glow);
+        }
+        &.status-skipped { 
+          background: var(--pending); 
+          box-shadow: 0 0 8px var(--pending-glow);
+        }
+      }
+    }
+
+    .suite-meta {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .suite-failed {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border-color);
+
+      .failed-count {
+        color: var(--failed);
+        font-size: 0.8125rem;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+// Empty State
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-secondary);
+
+  .empty-icon {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 1rem;
+  }
 
   h3 {
-    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+    font-size: 1.125rem;
   }
-}
 
-.coverage-item {
-  margin-bottom: 0.75rem;
-
-  label {
-    display: block;
+  p {
+    margin: 0;
     font-size: 0.875rem;
-    margin-bottom: 0.375rem;
-  }
-}
-
-.coverage-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-
-  .coverage-fill {
-    height: 8px;
-    border-radius: 4px;
-    transition: width 0.3s ease;
-  }
-
-  span {
-    font-size: 0.875rem;
-    font-weight: 600;
-    min-width: 40px;
-  }
-}
-
-.suite-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.suite-card {
-  padding: 1rem;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.15s;
-
-  &:hover {
-    border-color: var(--running);
-  }
-
-  .suite-header {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 0.5rem;
-
-    .suite-name {
-      font-weight: 600;
-    }
-
-    .suite-status {
-      font-weight: 600;
-    }
-  }
-
-  .suite-meta {
-    font-size: 0.8125rem;
-    color: var(--text-secondary);
   }
 }

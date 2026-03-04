@@ -1,0 +1,61 @@
+<div class="test-reports">
+  <header class="dashboard-header">
+    <div class="header-left">
+      <a routerLink="/dashboard" class="back-link">← Back to Dashboard</a>
+      <h1>🧪 Test Reports</h1>
+    </div>
+  </header>
+
+  <!-- Summary -->
+  <div class="test-summary">
+    <div class="summary-card">
+      <span class="summary-value">{{ successRate }}%</span>
+      <span class="summary-label">Success Rate</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-value">{{ totalDuration }}s</span>
+      <span class="summary-label">Total Duration</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-value">{{ coverage.lines }}%</span>
+      <span class="summary-label">Line Coverage</span>
+    </div>
+  </div>
+
+  <!-- Coverage Bars -->
+  <div class="coverage-section">
+    <h3>Code Coverage</h3>
+    <div class="coverage-item">
+      <label>Lines</label>
+      <div class="coverage-bar">
+        <div class="coverage-fill" [style.width.%]="coverage.lines" [style.background-color]="getStatusColor('PASSED')"></div>
+        <span>{{ coverage.lines }}%</span>
+      </div>
+    </div>
+    <div class="coverage-item">
+      <label>Branches</label>
+      <div class="coverage-bar">
+        <div class="coverage-fill" [style.width.%]="coverage.branches" [style.background-color]="getStatusColor('PASSED')"></div>
+        <span>{{ coverage.branches }}%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Test Suites -->
+  <div class="suites-section">
+    <h3>Test Suites</h3>
+    <div class="suite-list">
+      <div *ngFor="let suite of suites" class="suite-card" (click)="selectSuite(suite)">
+        <div class="suite-header">
+          <span class="suite-name">{{ suite.name }}</span>
+          <span class="suite-status" [style.color]="getStatusColor(suite.failed === 0 ? 'PASSED' : 'FAILED')">
+            {{ suite.passed }}/{{ suite.total }} passed
+          </span>
+        </div>
+        <div class="suite-meta">
+          ⏱️ {{ suite.duration }}s • 📅 {{ suite.timestamp | date:'short' }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

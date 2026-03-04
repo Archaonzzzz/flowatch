@@ -1,0 +1,244 @@
+<div class="dashboard-container" [class.dark-mode]="themeService.isDarkMode()">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <h1>🚀 Flowatch</h1>
+      <span class="last-updated">Last updated: {{ lastUpdated | date:'HH:mm:ss' }}</span>
+    </div>
+    <div class="header-actions">
+      <!-- Mode Indicator -->
+      <div class="mode-indicator" [class.demo]="isDemoMode()">
+        {{ isDemoMode() ? '🎭 Demo Mode' : '🔌 Real Backend Mode' }}
+      </div>
+
+      <div *ngIf="authService.currentUser()" class="user-menu">
+        <span class="user-avatar">{{ authService.currentUser()?.avatar }}</span>
+        <div class="user-info">
+          <span class="user-name">{{ authService.currentUser()?.name }}</span>
+          <span *ngIf="authService.isDemoMode()" class="demo-badge">DEMO</span>
+        </div>
+        <button class="btn-icon" (click)="logout()" title="Logout">🚪</button>
+      </div>
+      <button class="btn-icon" (click)="toggleAutoRefresh()" [class.active]="autoRefresh" title="Auto-refresh">
+        {{ autoRefresh ? '⏸' : '▶' }}
+      </button>
+      <button class="btn-icon" (click)="themeService.toggleDarkMode()" title="Toggle theme">
+        {{ themeService.isDarkMode() ? '☀️' : '🌙' }}
+      </button>
+      <button *ngIf="authService.canTriggerPipeline()" class="btn-primary" (click)="triggerPipeline()">
+        + New Pipeline
+      </button>
+      <button (click)="refreshData()" class="refresh-btn" [disabled]="loading">
+        {{ loading ? '⟳' : '↻ Refresh' }}
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">Dashboard</a>
+        <a routerLink="/security" routerLinkActive="active" class="nav-link">🔒 Security</a>
+        <a routerLink="/tests" routerLinkActive="active" class="nav-link">🧪 Tests</a>
+    </nav>
+  </header>
+
+  <!-- Search & Filter Bar -->
+  <div class="filter-bar">
+    <div class="search-box">
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm" 
+        (input)="onSearch()"
+        placeholder="🔍 Search pipelines..."
+        class="search-input">
+    </div>
+    <select [(ngModel)]="statusFilter" (change)="onFilterChange()" class="filter-select">
+      <option value="ALL">All Status</option>
+      <option value="SUCCESS">✅ Success</option>
+      <option value="FAILED">❌ Failed</option>
+      <option value="RUNNING">🔄 Running</option>
+      <option value="PENDING">⏳ Pending</option>
+    </select>
+    <select [(ngModel)]="sortBy" (change)="onSortChange()" class="filter-select">
+      <option value="date">Sort by Date</option>
+      <option value="name">Sort by Name</option>
+      <option value="status">Sort by Status</option>
+    </select>
+    <span class="results-count">{{ filteredPipelines.length }} results</span>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error" class="error-message">
+    ⚠️ {{ error }}
+  </div>
+
+  <!-- Empty State untuk User Real (menggunakan isEmptyState) -->
+  <div *ngIf="isEmptyState" class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h3>No Pipelines Yet</h3>
+    <p>Welcome, {{ currentUser()?.name }}! Your account is ready.</p>
+    <p>Create your first pipeline to get started.</p>
+    <button class="btn-primary" (click)="triggerPipeline()">
+      Create First Pipeline
+    </button>
+  </div>
+
+  <!-- Stats Grid - Only show if has data -->
+  <div class="stats-grid" *ngIf="filteredPipelines.length > 0">
+    <div class="stat-card success" (click)="statusFilter = 'SUCCESS'; onFilterChange()">
+      <div class="stat-icon">✅</div>
+      <div class="stat-info">
+        <h3>{{ successCount }}</h3>
+        <p>Successful</p>
+      </div>
+    </div>
+    <div class="stat-card failed" (click)="statusFilter = 'FAILED'; onFilterChange()">
+      <div class="stat-icon">❌</div>
+      <div class="stat-info">
+        <h3>{{ failedCount }}</h3>
+        <p>Failed</p>
+      </div>
+    </div>
+    <div class="stat-card running" (click)="statusFilter = 'RUNNING'; onFilterChange()">
+      <div class="stat-icon">🔄</div>
+      <div class="stat-info">
+        <h3>{{ runningCount }}</h3>
+        <p>Running</p>
+      </div>
+    </div>
+    <div class="stat-card pending" (click)="statusFilter = 'PENDING'; onFilterChange()">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-info">
+        <h3>{{ pendingCount }}</h3>
+        <p>Pending</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pipeline Table -->
+  <div class="pipeline-table-container" *ngIf="filteredPipelines.length > 0">
+    <h2>Pipeline Status</h2>
+    <div class="table-wrapper">
+      <table class="pipeline-table">
+        <thead>
+          <tr>
+            <th>Pipeline</th>
+            <th>Branch</th>
+            <th>Status</th>
+            <th>Started</th>
+            <th>Tests</th>
+            <th>Security</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let pipeline of filteredPipelines" 
+              (click)="viewDetails(pipeline)"
+              class="pipeline-row">
+            <td class="pipeline-name">
+              <strong>{{ pipeline.name }}</strong>
+              <div class="pipeline-id">#{{ pipeline.id }}</div>
+            </td>
+            <td>
+              <span class="branch-badge">{{ pipeline.branch }}</span>
+            </td>
+            <td>
+              <span class="status-badge" [style.background-color]="getStatusColor(pipeline.status)">
+                {{ pipeline.status }}
+              </span>
+            </td>
+            <td>{{ pipeline.startedAt | date:'MMM d, HH:mm' }}</td>
+            <td>
+              <span class="test-badge">
+                {{ pipeline.testsPassed }}/{{ pipeline.testsPassed + pipeline.testsFailed }}
+              </span>
+            </td>
+            <td>
+              <span class="security-badge" [style.background-color]="getSecurityColor(pipeline.securityScanStatus)">
+                {{ pipeline.securityScanStatus }}
+              </span>
+            </td>
+            <td>
+              <button class="action-btn" (click)="viewLogs(pipeline, $event)" title="View Logs">
+                📋
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Demo Mode Notice -->
+  <div *ngIf="authService.isDemoMode()" class="demo-notice">
+    <span>💡 Demo Mode: Data is simulated and will reset on logout</span>
+  </div>
+</div>
+
+<!-- Pipeline Details Modal -->
+<div *ngIf="selectedPipeline" class="modal-overlay" (click)="closeDetails()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ selectedPipeline.name }}</h2>
+      <button class="close-btn" (click)="closeDetails()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid">
+        <div class="detail-item">
+          <label>ID</label>
+          <span>#{{ selectedPipeline.id }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Status</label>
+          <span [style.color]="getStatusColor(selectedPipeline.status)">
+            {{ selectedPipeline.status }}
+          </span>
+        </div>
+        <div class="detail-item">
+          <label>Branch</label>
+          <span class="branch-badge">{{ selectedPipeline.branch }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Triggered By</label>
+          <span>{{ selectedPipeline.triggeredBy }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Started</label>
+          <span>{{ selectedPipeline.startedAt | date:'full' }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Tests</label>
+          <span>
+            ✅ {{ selectedPipeline.testsPassed }} passed
+            <span *ngIf="selectedPipeline.testsFailed > 0" class="text-failed">
+              ❌ {{ selectedPipeline.testsFailed }} failed
+            </span>
+          </span>
+        </div>
+        <div class="detail-item">
+          <label>Security Scan</label>
+          <span [style.color]="getSecurityColor(selectedPipeline.securityScanStatus)">
+            {{ selectedPipeline.securityScanStatus }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Logs Modal -->
+<div *ngIf="showLogs" class="modal-overlay" (click)="closeLogs()">
+  <div class="modal-content logs-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Pipeline Logs</h2>
+      <button class="close-btn" (click)="closeLogs()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="logs-container">
+        <div *ngFor="let log of logs" class="log-line">
+          <span class="log-timestamp">{{ log | slice:0:20 }}</span>
+          <span class="log-message">{{ log | slice:20 }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,86 @@
+// CSS Variables for theming - ROOT ONLY
+:root {
+  // Light mode (default)
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --text-tertiary: #94a3b8;
+  --border-color: #e2e8f0;
+  --input-bg: #f1f5f9;
+  --input-bg-hover: #e2e8f0;
+  --input-border: #cbd5e1;
+  --input-text: #1e293b;
+  --input-placeholder: #94a3b8;
+  --card-bg: #ffffff;
+  --card-border: rgba(0, 0, 0, 0.08);
+  --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --accent: #8b5cf6;
+  --accent-hover: #7c3aed;
+  --success: #10b981;
+  --failed: #ef4444;
+  --running: #3b82f6;
+  --pending: #f59e0b;
+  --error: #ef4444;
+  
+  // Auth specific
+  --auth-bg: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 50%, #cbd5e1 100%);
+  --auth-card-bg: rgba(255, 255, 255, 0.95);
+  --auth-card-border: rgba(0, 0, 0, 0.1);
+}
+
+// Dark mode - MUST use body.dark-mode untuk konsistensi
+body.dark-mode {
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-tertiary: #64748b;
+  --border-color: #334155;
+  --input-bg: #1e293b;
+  --input-bg-hover: #334155;
+  --input-border: #475569;
+  --input-text: #f1f5f9;
+  --input-placeholder: #64748b;
+  --card-bg: #1e293b;
+  --card-border: rgba(255, 255, 255, 0.1);
+  --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  
+  // Auth specific dark
+  --auth-bg: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+  --auth-card-bg: rgba(30, 41, 59, 0.95);
+  --auth-card-border: rgba(255, 255, 255, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  line-height: 1.5;
+}
+
+// Global input styles untuk konsistensi
+input, textarea, select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+// Responsive breakpoints
+@media (max-width: 768px) {
+  html {
+    font-size: 14px;
+  }
+}

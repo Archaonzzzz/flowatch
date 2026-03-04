@@ -1,0 +1,126 @@
+<div class="security-dashboard">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-left">
+      <a routerLink="/dashboard" class="back-link">← Back to Dashboard</a>
+      <h1>🔒 Security Dashboard</h1>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary">🔄 Run New Scan</button>
+    </div>
+  </header>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <div class="summary-card critical">
+      <div class="summary-icon">🚨</div>
+      <div class="summary-info">
+        <h3>{{ totalCritical }}</h3>
+        <p>Critical</p>
+      </div>
+    </div>
+    <div class="summary-card high">
+      <div class="summary-icon">⚠️</div>
+      <div class="summary-info">
+        <h3>{{ totalHigh }}</h3>
+        <p>High</p>
+      </div>
+    </div>
+    <div class="summary-card medium">
+      <div class="summary-icon">🔶</div>
+      <div class="summary-info">
+        <h3>{{ totalMedium }}</h3>
+        <p>Medium</p>
+      </div>
+    </div>
+    <div class="summary-card low">
+      <div class="summary-icon">✅</div>
+      <div class="summary-info">
+        <h3>{{ totalLow }}</h3>
+        <p>Low</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content-grid">
+    <!-- Scan List -->
+    <div class="panel">
+      <h2>Recent Scans</h2>
+      <div class="scan-list">
+        <div *ngFor="let scan of scans" 
+             class="scan-item" 
+             [class.selected]="selectedScan?.id === scan.id"
+             (click)="selectScan(scan)">
+          <div class="scan-header">
+            <span class="scan-name">{{ scan.name }}</span>
+            <span class="scan-status" [style.background-color]="getStatusColor(scan.status)">
+              {{ scan.status }}
+            </span>
+          </div>
+          <div class="scan-meta">
+            <span>📅 {{ scan.scannedAt | date:'short' }}</span>
+            <span>🔍 {{ scan.totalVulnerabilities }} issues</span>
+          </div>
+          <div class="scan-breakdown" *ngIf="scan.totalVulnerabilities > 0">
+            <span *ngIf="scan.critical > 0" class="badge critical">{{ scan.critical }} Critical</span>
+            <span *ngIf="scan.high > 0" class="badge high">{{ scan.high }} High</span>
+            <span *ngIf="scan.medium > 0" class="badge medium">{{ scan.medium }} Medium</span>
+            <span *ngIf="scan.low > 0" class="badge low">{{ scan.low }} Low</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vulnerability Details -->
+    <div class="panel vulnerabilities-panel">
+      <h2>Vulnerabilities</h2>
+
+      <!-- Filters -->
+      <div class="vuln-filters">
+        <input 
+          type="text" 
+          [(ngModel)]="searchTerm" 
+          placeholder="🔍 Search CVE, package..."
+          class="search-input">
+        <select [(ngModel)]="severityFilter" class="filter-select">
+          <option value="ALL">All Severities</option>
+          <option value="CRITICAL">🚨 Critical</option>
+          <option value="HIGH">⚠️ High</option>
+          <option value="MEDIUM">🔶 Medium</option>
+          <option value="LOW">✅ Low</option>
+        </select>
+      </div>
+
+      <!-- Vulnerability List -->
+      <div class="vulnerability-list">
+        <div *ngFor="let vuln of filteredVulnerabilities" class="vulnerability-card">
+          <div class="vuln-header">
+            <span class="vuln-severity" [style.background-color]="getSeverityColor(vuln.severity)">
+              {{ vuln.severity }}
+            </span>
+            <span class="vuln-cve">{{ vuln.cve }}</span>
+          </div>
+          <div class="vuln-package">
+            <strong>{{ vuln.package }}</strong> &#64; {{ vuln.version }}
+          </div>
+          <div class="vuln-description">
+            {{ vuln.description }}
+          </div>
+          <div class="vuln-footer">
+            <span class="vuln-fix">
+              🔧 Fixed in: {{ vuln.fixedIn }}
+            </span>
+            <a [href]="'https://nvd.nist.gov/vuln/detail/' + vuln.cve" target="_blank" class="vuln-link">
+              View Details →
+            </a>
+          </div>
+        </div>
+
+        <div *ngIf="filteredVulnerabilities.length === 0" class="empty-state">
+          🎉 No vulnerabilities found!
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
